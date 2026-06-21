@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crucigrama: Técnicas de comunicación efectiva</title>
+  <style>
+    :root {
+      --ink: #17324d;
+      --muted: #5f7184;
+      --line: #cfd9e3;
+      --cell: #ffffff;
+      --blank: #e8eef4;
+      --accent: #1f8a70;
+      --accent-2: #f2b84b;
+      --good: #2e7d32;
+      --bad: #c62828;
+      --page: #f6f8fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: var(--page);
+    }
+    header {
+      padding: 22px clamp(16px, 3vw, 36px);
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: 0;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 920px;
+      line-height: 1.45;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(290px, 430px);
+      gap: 22px;
+      padding: 22px clamp(16px, 3vw, 36px) 34px;
+      align-items: start;
+    }
+    .board-wrap, .panel {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .board-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .legend {
+      display: flex;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: -1px;
+      background: var(--accent);
+    }
+    .dot.yellow { background: var(--accent-2); }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(17, minmax(22px, 34px));
+      gap: 2px;
+      justify-content: center;
+      padding: 12px;
+      background: #dce5ee;
+      border-radius: 8px;
+      overflow: auto;
+    }
+    .cell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--blank);
+      border-radius: 3px;
+    }
+    .cell.play {
+      background: var(--cell);
+      border: 1px solid #b5c3d1;
+    }
+    .cell input {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      padding: 10px 2px 2px;
+      text-align: center;
+      font: 700 17px/1 Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      text-transform: uppercase;
+      background: transparent;
+      outline: none;
+    }
+    .cell input:focus {
+      box-shadow: 0 0 0 3px rgba(31, 138, 112, 0.25) inset;
+      border-radius: 3px;
+    }
+    .num {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #2d4d66;
+      pointer-events: none;
+    }
+    .correct { background: #e4f4e5 !important; border-color: #91c894 !important; }
+    .wrong { background: #fde9e9 !important; border-color: #e59797 !important; }
+    .panel {
+      display: grid;
+      gap: 16px;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--accent);
+      cursor: pointer;
+    }
+    button.secondary { background: #4b6580; }
+    button.warning { background: #be7b15; }
+    button:focus { outline: 3px solid rgba(31, 138, 112, 0.25); }
+    .score {
+      padding: 12px;
+      background: #f1f6f4;
+      border-radius: 8px;
+      color: #245242;
+      font-weight: 700;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+    ol {
+      margin: 0;
+      padding-left: 22px;
+      color: #263f59;
+    }
+    li {
+      margin: 0 0 8px;
+      line-height: 1.35;
+    }
+    .tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #114539;
+      background: #dff2ed;
+    }
+    footer {
+      padding: 0 clamp(16px, 3vw, 36px) 28px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+      .board { grid-template-columns: repeat(17, minmax(20px, 1fr)); }
+      .controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Crucigrama: Técnicas de comunicación efectiva</h1>
+    <p class="subtitle">Completa las palabras a partir de las pistas. Las horizontales se relacionan con comunicación asertiva y las verticales con comunicación efectiva.</p>
+  </header>
+  <main>
+    <section class="board-wrap" aria-label="Tablero del crucigrama">
+      <div class="board-toolbar">
+        <div class="legend">
+          <span><span class="dot"></span>Horizontal: comunicación asertiva</span>
+          <span><span class="dot yellow"></span>Vertical: comunicación efectiva</span>
+        </div>
+      </div>
+      <div id="board" class="board"></div>
+    </section>
+    <aside class="panel">
+      <div class="controls">
+        <button id="check">Comprobar</button>
+        <button id="reveal" class="warning">Mostrar</button>
+        <button id="reset" class="secondary">Reiniciar</button>
+      </div>
+      <div id="score" class="score">Avance: 0 de 95 letras completas.</div>
+      <section>
+        <h2>Horizontales <span class="tag">Asertiva</span></h2>
+        <ol id="across"></ol>
+      </section>
+      <section>
+        <h2>Verticales <span class="tag">Efectiva</span></h2>
+        <ol id="down"></ol>
+      </section>
+    </aside>
+  </main>
+  <footer>
+    Actividad individual para fortalecer habilidades comunicativas en el contexto escolar.
+  </footer>
+  <script>
+    const rows = 27;
+    const cols = 17;
+    const entries = [
+      { number: 1, dir: 'H', row: 2, col: 4, answer: 'RESPETO', clue: 'Tratar a los demás con consideración, aunque piensen diferente.' },
+      { number: 2, dir: 'H', row: 4, col: 7, answer: 'EMPATIA', clue: 'Ponerse en el lugar de otra persona para comprender cómo se siente.' },
+      { number: 3, dir: 'H', row: 6, col: 10, answer: 'ESCUCHA', clue: 'Prestar atención antes de responder.' },
+      { number: 4, dir: 'H', row: 24, col: 1, answer: 'CLARIDAD', clue: 'Expresar ideas de forma sencilla y comprensible.' },
+      { number: 5, dir: 'H', row: 11, col: 9, answer: 'ASERTIVO', clue: 'Estilo que permite decir lo que se piensa sin agredir.' },
+      { number: 6, dir: 'H', row: 12, col: 5, answer: 'LIMITES', clue: 'Normas personales que ayudan a decir sí o no con seguridad.' },
+      { number: 7, dir: 'H', row: 14, col: 2, answer: 'DIALOGO', clue: 'Conversación respetuosa para buscar soluciones.' },
+      { number: 8, dir: 'H', row: 20, col: 8, answer: 'OPINION', clue: 'Idea personal que se puede compartir con respeto.' },
+      { number: 9, dir: 'V', row: 2, col: 7, answer: 'PREGUNTAR', clue: 'Hacer preguntas para entender mejor el mensaje.' },
+      { number: 10, dir: 'V', row: 4, col: 10, answer: 'ATENDER', clue: 'Concentrarse en quien habla y en lo que expresa.' },
+      { number: 11, dir: 'V', row: 6, col: 12, answer: 'CALMA', clue: 'Actitud tranquila que evita discusiones innecesarias.' },
+      { number: 12, dir: 'V', row: 6, col: 8, answer: 'MEDIAR', clue: 'Ayudar a dos personas a encontrar una solución justa.' },
+      { number: 13, dir: 'V', row: 7, col: 3, answer: 'ACUERDO', clue: 'Decisión compartida que permite resolver un conflicto.' },
+      { number: 14, dir: 'V', row: 12, col: 10, answer: 'ESCUCHAR', clue: 'Recibir el mensaje con atención antes de responder.' },
+      { number: 15, dir: 'V', row: 14, col: 6, answer: 'OBSERVAR', clue: 'Notar gestos y señales no verbales de la otra persona.' },
+      { number: 16, dir: 'V', row: 20, col: 10, answer: 'INVITAR', clue: 'Animar a participar con frases amables e inclusivas.' }
+    ];
+
+    const map = new Map();
+    const starts = new Map();
+    const totalLetters = entries.reduce((sum, entry) => sum + entry.answer.length, 0);
+
+    entries.forEach(entry => {
+      starts.set(`${entry.row},${entry.col}`, entry.number);
+      [...entry.answer].forEach((letter, index) => {
+        const row = entry.row + (entry.dir === 'V' ? index : 0);
+        const col = entry.col + (entry.dir === 'H' ? index : 0);
+        const key = `${row},${col}`;
+        if (!map.has(key)) map.set(key, { letter, entries: [] });
+        map.get(key).entries.push(entry.number);
+      });
+    });
+
+    const board = document.getElementById('board');
+    const score = document.getElementById('score');
+
+    function buildBoard() {
+      board.innerHTML = '';
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const key = `${row},${col}`;
+          const cell = document.createElement('div');
+          cell.className = map.has(key) ? 'cell play' : 'cell';
+          if (starts.has(key)) {
+            const num = document.createElement('span');
+            num.className = 'num';
+            num.textContent = starts.get(key);
+            cell.appendChild(num);
+          }
+          if (map.has(key)) {
+            const input = document.createElement('input');
+            input.maxLength = 1;
+            input.dataset.answer = map.get(key).letter;
+            input.dataset.key = key;
+            input.setAttribute('aria-label', `Casilla ${row + 1}, ${col + 1}`);
+            input.addEventListener('input', event => {
+              event.target.value = event.target.value.toUpperCase().replace(/[^A-ZÑ]/g, '');
+              event.target.parentElement.classList.remove('correct', 'wrong');
+              updateScore();
+            });
+            cell.appendChild(input);
+          }
+          board.appendChild(cell);
+        }
+      }
+      updateScore();
+    }
+
+    function buildClues() {
+      const across = document.getElementById('across');
+      const down = document.getElementById('down');
+      entries.forEach(entry => {
+        const li = document.createElement('li');
+        li.value = entry.number;
+        li.textContent = entry.clue;
+        (entry.dir === 'H' ? across : down).appendChild(li);
+      });
+    }
+
+    function updateScore() {
+      const inputs = [...document.querySelectorAll('input[data-answer]')];
+      const complete = inputs.filter(input => input.value).length;
+      score.textContent = `Avance: ${complete} de ${inputs.length} casillas completas.`;
+    }
+
+    function checkAnswers() {
+      let correct = 0;
+      document.querySelectorAll('input[data-answer]').forEach(input => {
+        const ok = input.value === input.dataset.answer;
+        input.parentElement.classList.toggle('correct', ok);
+        input.parentElement.classList.toggle('wrong', input.value && !ok);
+        if (ok) correct += 1;
+      });
+      score.textContent = `Resultado: ${correct} de ${document.querySelectorAll('input[data-answer]').length} casillas correctas.`;
+    }
+
+    function revealAnswers() {
+      document.querySelectorAll('input[data-answer]').forEach(input => {
+        input.value = input.dataset.answer;
+        input.parentElement.classList.add('correct');
+        input.parentElement.classList.remove('wrong');
+      });
+      updateScore();
+    }
+
+    function resetBoard() {
+      document.querySelectorAll('input[data-answer]').forEach(input => {
+        input.value = '';
+        input.parentElement.classList.remove('correct', 'wrong');
+      });
+      updateScore();
+    }
+
+    document.getElementById('check').addEventListener('click', checkAnswers);
+    document.getElementById('reveal').addEventListener('click', revealAnswers);
+    document.getElementById('reset').addEventListener('click', resetBoard);
+    buildBoard();
+    buildClues();
+  </script>
+</body>
+</html>
